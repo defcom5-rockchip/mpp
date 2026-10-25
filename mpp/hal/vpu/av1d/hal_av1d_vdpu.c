@@ -1698,21 +1698,11 @@ static void vdpu_av1d_set_fgs(VdpuAv1dRegCtx *ctx, DXVA_PicParams_AV1 *dxva)
     RK_U8 *ptr = mpp_buffer_get_ptr(ctx->film_grain_mem);
     if (!dxva->film_grain.apply_grain) {
         regs->swreg7.sw_apply_grain = 0;
-        // store reset params
-        //   asic_buff->fg_params[asic_buff->out_buffer_i] = dec->fg_params;
         return;
     }
-    /*   struct Av1FilmGrainParams *fg_params = &dec->fg_params;
-       if (!dec->update_parameters) {
-           RK_S32 active_ref = dec->film_grain_params_ref_idx;
-           RK_S32 index_ref = Av1BufferQueueGetRef(dec_cont->bq, active_ref);
-           u16 random_seed = fg_params->random_seed;
-           *fg_params = asic_buff->fg_params[index_ref];
-           fg_params->random_seed = random_seed;
-       }
-       asic_buff->fg_params[asic_buff->out_buffer_i] = *fg_params;*/
-
     /*
+     * update_grain = 0 is resolved by the parser (set_current_read_grain_params()),
+     * so dxva->film_grain holds the complete parameter set of this frame.
      * The grain is applied on the post-processor output, which
      * vdpu_av1d_gen_regs() always enables (sw_pp_out_e = 1).
      */
