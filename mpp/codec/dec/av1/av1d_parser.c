@@ -485,9 +485,16 @@ static MPP_RET get_tiles_info(Av1DecCtx *ctx, const AV1TileGroup *tile_group)
         s->tile_offset_start[tile_num] = used_bytes + s->tile_offset;
         s->tile_offset_end[tile_num] = used_bytes + size + s->tile_offset;
 
-        // skip the size bytes
-        for (i = 0; i < size; i++)
-            SKIP_BITS(gb, 8);
+        // skip the tile data: the reader is byte aligned here (the tile size field is whole bytes), so step over the
+        // payload in one go instead of one SKIP_BITS call per byte (left_bytes > size was checked above)
+        if (!gb->num_remaining_bits_in_curr_byte_ && size >= 0 && gb->bytes_left_ >= (RK_U32)size) {
+            gb->data_ += size;
+            gb->bytes_left_ -= size;
+            gb->used_bits += 8 * size;
+        } else {
+            for (i = 0; i < size; i++)
+                SKIP_BITS(gb, 8);
+        }
     }
 
     return MPP_OK;
